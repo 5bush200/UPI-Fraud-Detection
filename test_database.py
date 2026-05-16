@@ -25,7 +25,6 @@ def test_database():
                 fraud_prediction INTEGER,
                 fraud_probability REAL,
                 risk_level TEXT,
-                timestamp DATETIME DEFAULT CURRENT_TIMESTAMP,
                 ip_address TEXT,
                 user_agent TEXT
             )

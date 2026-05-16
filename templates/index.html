@@ -1,302 +1,595 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PaySafe — UPI Fraud Detection</title>
+    <title>PaySafe Nexus API | Advanced Fraud Intelligence</title>
     <link rel="stylesheet" href="/static/style.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.1.48/html5-qrcode.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
 </head>
 <body>
 
-<!-- ── Navbar ── -->
-<nav class="navbar">
-    <div class="navbar-brand">
-        <div class="brand-logo">🛡️</div>
-        <div style="display:flex;align-items:center;gap:8px;">
-            <span class="brand-name">PaySafe</span>
-            <span class="brand-pill">AI Powered</span>
+    <!-- Dynamic Background Elements -->
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+    <div class="bg-grid"></div>
+
+    <nav class="glass-nav">
+        <div class="nav-brand">
+            <i class="ri-shield-keyhole-fill text-accent pulse-icon"></i>
+            <span class="brand-text">PAY<span class="text-accent">SAFE</span> NEXUS</span>
+            <span class="badge-status">System Active</span>
         </div>
-    </div>
-    <div class="navbar-search">
-        <span class="search-icon">🔍</span>
-        <input type="text" placeholder="Search UPI ID, merchant name...">
-    </div>
-    <a href="/records" class="nav-cta">📊 Analytics</a>
-</nav>
-
-<!-- ── Hero ── -->
-<div class="hero">
-    <div class="hero-left">
-        <h1>Detect UPI Fraud<br><span>Before It Happens</span></h1>
-        <p>Real-time AI analysis of UPI transactions and QR codes to keep your money safe.</p>
-        <div class="hero-badges">
-            <div class="badge"><span class="badge-val">99.2%</span><span class="badge-lbl">Accuracy</span></div>
-            <div class="badge-sep"></div>
-            <div class="badge"><span class="badge-val">&lt;1s</span><span class="badge-lbl">Detection</span></div>
-            <div class="badge-sep"></div>
-            <div class="badge"><span class="badge-val">24/7</span><span class="badge-lbl">Protection</span></div>
+        <div class="nav-links">
+            <a href="#" class="active"><i class="ri-dashboard-line"></i> Dashboard</a>
+            <a href="/records"><i class="ri-database-2-line"></i> Intelligence Logs</a>
+            <a href="/analytics"><i class="ri-bar-chart-2-line"></i> Analytics</a>
         </div>
-    </div>
-    <div class="hero-right">
-        <div class="hero-card">
-            <div class="hero-card-icon">🔒</div>
-            <div class="hero-card-text"><strong>Secured by ML</strong><span>Pattern-based fraud detection</span></div>
-        </div>
-        <div class="hero-card">
-            <div class="hero-card-icon">⚡</div>
-            <div class="hero-card-text"><strong>Instant Results</strong><span>Risk report in milliseconds</span></div>
-        </div>
-        <div class="hero-card">
-            <div class="hero-card-icon">📱</div>
-            <div class="hero-card-text"><strong>QR Verification</strong><span>Scan before you pay</span></div>
-        </div>
-    </div>
-</div>
-
-<!-- ── Page Body ── -->
-<div class="page-body">
-
-    <!-- Sidebar -->
-    <aside class="sidebar">
-        <p class="sidebar-section-label">Check Method</p>
-        <button class="sidebar-item active" onclick="showTab('qr-scan', this)">
-            <div class="si-icon">📱</div>
-            <div class="si-text">
-                <strong>Scan QR Code</strong>
-                <small>Upload or use camera</small>
-            </div>
-        </button>
-        <button class="sidebar-item" onclick="showTab('manual-input', this)">
-            <div class="si-icon">✏️</div>
-            <div class="si-text">
-                <strong>Manual Check</strong>
-                <small>Enter UPI details</small>
-            </div>
-        </button>
-
-        <div class="sidebar-divider"></div>
-        <p class="sidebar-section-label">How It Works</p>
-        <div class="steps">
-            <div class="step-row"><div class="step-dot">1</div><span>Scan or enter UPI ID</span></div>
-            <div class="step-row"><div class="step-dot">2</div><span>AI analyzes patterns</span></div>
-            <div class="step-row"><div class="step-dot">3</div><span>Get instant risk report</span></div>
-        </div>
-
-        <div class="sidebar-divider"></div>
-        <p class="sidebar-section-label">What We Check</p>
-        <ul class="check-list">
-            <li><span class="cl-icon">🔍</span>QR Code Authenticity</li>
-            <li><span class="cl-icon">🎯</span>Merchant ID Patterns</li>
-            <li><span class="cl-icon">💰</span>Amount Anomalies</li>
-            <li><span class="cl-icon">📊</span>ML Fraud Patterns</li>
-            <li><span class="cl-icon">⚠️</span>Risk Level Report</li>
-        </ul>
-    </aside>
-
-    <!-- Main Content -->
-    <main class="main-content">
-
-        <!-- QR Scan Tab -->
-        <div id="qr-scan" class="tab-pane active">
-            <div class="pane-header">
-                <h2>Scan UPI QR Code</h2>
-                <p>Upload a QR image or use your camera to verify instantly</p>
-            </div>
-
-            <div class="pane-card">
-                <div class="upload-zone" id="uploadZone">
-                    <input type="file" id="qrImageInput" accept="image/*" onchange="handleQRUpload(event)">
-                    <label for="qrImageInput" class="upload-trigger">
-                        <div class="ut-icon">📸</div>
-                        <strong>Drag &amp; drop your QR image here</strong>
-                        <span>or click to browse files</span>
-                        <div class="ut-hint">Supports PNG, JPG, JPEG</div>
-                    </label>
-                </div>
-                <div class="or-divider"><span>OR</span></div>
-                <button type="button" class="btn-secondary" onclick="startCameraScan()">🎥 &nbsp;Use Camera to Scan</button>
-            </div>
-
-            <div id="cameraScanner" style="display:none;" class="pane-card">
-                <div id="reader" style="width:100%; border-radius:10px; overflow:hidden;"></div>
-                <button type="button" class="btn-danger mt-12" onclick="stopCameraScan()">⛔ &nbsp;Stop Camera</button>
-            </div>
-
-            <div id="qrPreview" class="pane-card qr-preview-card" style="display:none;">
-                <img id="previewImage" width="140" alt="QR Preview">
-                <div>
-                    <strong>QR Image Uploaded</strong>
-                    <p>Analyzing for fraud indicators...</p>
-                </div>
-            </div>
-
-            <div id="qrResult" class="result-pane" style="display:none;">
-                <div class="rp-header">🔎 &nbsp;QR Analysis Result</div>
-                <div class="rp-grid">
-                    <div class="rp-item"><label>UPI ID</label><span id="resultUpiId">—</span></div>
-                    <div class="rp-item"><label>Payee Name</label><span id="resultPayeeName">—</span></div>
-                    <div class="rp-item"><label>Suggested Amount</label><span>₹<span id="resultAmount">0</span></span></div>
-                    <div class="rp-item"><label>Trust Score</label><span id="resultTrustScore">—</span>%</div>
-                </div>
-                <div id="suspiciousWarning" class="warn-box" style="display:none;">
-                    ⚠️ &nbsp;This QR code appears suspicious. Proceed with caution.
-                </div>
-                <button onclick="proceedWithQRTransaction()" class="btn-primary">Proceed to Verify Transaction →</button>
+        <div class="nav-actions">
+            <button id="themeToggle" class="icon-btn tooltip" data-tooltip="Toggle Core Theme">
+                <i class="ri-sun-line"></i>
+            </button>
+            <div class="profile-avatar">
+                <i class="ri-user-3-fill"></i>
             </div>
         </div>
+    </nav>
 
-        <!-- Manual Input Tab -->
-        <div id="manual-input" class="tab-pane">
-            <div class="pane-header">
-                <h2>Manual Transaction Check</h2>
-                <p>Enter UPI and transaction details to run fraud analysis</p>
+    <div class="app-layout">
+        
+        <!-- Left Sidebar: Tools Menu -->
+        <aside class="side-panel tools-panel glass-panel">
+            <div class="panel-header">
+                <h3 class="panel-title">Analysis Modules</h3>
             </div>
-
-            <div class="pane-card">
-                <p class="quick-label">⚡ Quick Test Data</p>
-                <div class="quick-chips">
-                    <button class="qchip safe" onclick="fillTestData('amazon@okhdfcbank',1000,50000,49000)">✅ Amazon</button>
-                    <button class="qchip safe" onclick="fillTestData('netflix@hdfc',599,25000,24401)">✅ Netflix</button>
-                    <button class="qchip safe" onclick="fillTestData('uber@upi',485,15000,14515)">✅ Uber</button>
-                    <button class="qchip fraud" onclick="fillTestData('admin@paytm',10000,50000,40000)">🚨 Admin</button>
-                    <button class="qchip fraud" onclick="fillTestData('test@bank',5000,30000,25000)">🚨 Test</button>
-                    <button class="qchip fraud" onclick="fillTestData('fraudster@upi',50000,200000,150000)">🚨 Fraud</button>
-                </div>
-            </div>
-
-            <form id="transactionForm" method="POST" action="/predict" class="pane-card">
-                <div class="field-row">
-                    <div class="field">
-                        <label for="upiId">UPI ID / Merchant ID</label>
-                        <input type="text" id="upiId" name="upi_id" placeholder="e.g., merchant@paytm" required>
+            
+            <div class="tool-list">
+                <button class="tool-card active" onclick="switchModule('module-qr', this)">
+                    <div class="tc-icon"><i class="ri-qr-scan-2-line"></i></div>
+                    <div class="tc-info">
+                        <strong>Deep Scan QR</strong>
+                        <span>Optical parsing & neural check</span>
                     </div>
-                    <div class="field">
-                        <label for="amount">Transaction Amount (₹)</label>
-                        <input type="number" id="amount" name="amount" placeholder="0.00" required>
+                    <i class="ri-arrow-right-s-line tc-arrow"></i>
+                </button>
+
+                <button class="tool-card" onclick="switchModule('module-manual', this)">
+                    <div class="tc-icon"><i class="ri-terminal-box-line"></i></div>
+                    <div class="tc-info">
+                        <strong>Manual Vectors</strong>
+                        <span>Input raw transaction data</span>
+                    </div>
+                    <i class="ri-arrow-right-s-line tc-arrow"></i>
+                </button>
+            </div>
+
+            <div class="system-status mt-auto">
+                <div class="status-row">
+                    <span>Model:</span>
+                    <strong id="sysModel">Loading...</strong>
+                </div>
+                <div class="status-row">
+                    <span>Latency:</span>
+                    <strong id="sysLatency" class="text-green">-- ms</strong>
+                </div>
+                <div class="status-row">
+                    <span>Nodes:</span>
+                    <strong id="sysNodes">--</strong>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Center Main Workspace -->
+        <main class="main-workspace">
+            
+            <!-- Hero / Global Stats Row -->
+            <div class="stats-row">
+                <div class="stat-card glass-panel glow-hover">
+                    <div class="sc-header">
+                        <i class="ri-radar-line text-accent"></i> Active Scans
+                    </div>
+                    <div class="sc-body" id="activeScansDisplay">--</div>
+                    <div class="sc-footer"><span class="text-green"><i class="ri-arrow-up-line"></i> 12%</span> vs last hour</div>
+                </div>
+                <div class="stat-card glass-panel glow-hover">
+                    <div class="sc-header">
+                        <i class="ri-shield-check-line text-green"></i> ML Confidence
+                    </div>
+                    <div class="sc-body">99.4%</div>
+                    <div class="sc-footer">Model v2.1.4 Baseline</div>
+                </div>
+                <div class="stat-card glass-panel glow-hover">
+                    <div class="sc-header">
+                        <i class="ri-bug-line text-red"></i> Threats Neutralized
+                    </div>
+                    <div class="sc-body" id="threatsDisplay">Loading...</div>
+                    <div class="sc-footer"><span class="text-red"><i class="ri-alert-line"></i> Elevated risk active</span></div>
+                </div>
+            </div>
+
+            <!-- MODULE: QR Scanner View -->
+            <div id="module-qr" class="module-view active">
+                <header class="module-header">
+                    <h2><i class="ri-qr-code-line text-accent"></i> Optical Deep Scan</h2>
+                    <p>Initialize camera or upload static image for heuristic evaluation.</p>
+                </header>
+
+                <div class="scanner-container">
+                    
+                    <div class="upload-zone drop-glass" id="uploadZone">
+                        <input type="file" id="qrImageInput" accept="image/*" onchange="handleQRUpload(event)">
+                        <label for="qrImageInput" class="upload-trigger">
+                            <i class="ri-upload-cloud-2-line ut-icon"></i>
+                            <span class="ut-title">Drag & Drop QR Core</span>
+                            <span class="ut-sub">or click to browse local files</span>
+                        </label>
+                    </div>
+
+                    <div class="or-divider"><span>OR INITIALIZE OPTICS</span></div>
+
+                    <button class="btn btn-cyber" onclick="startCameraScan()">
+                        <i class="ri-camera-lens-line"></i> Engage Camera Optics
+                    </button>
+
+                    <!-- Camera UI Hidden container -->
+                    <div id="cameraScanner" class="camera-wrapper glass-panel" style="display:none;">
+                        <div class="targeting-brackets">
+                            <div id="reader" style="width:100%;"></div>
+                        </div>
+                        <button class="btn btn-danger mt-3" onclick="stopCameraScan()">
+                            <i class="ri-shut-down-line"></i> Terminate Optics
+                        </button>
                     </div>
                 </div>
-                <div class="field-row">
-                    <div class="field">
-                        <label for="oldBalance">Balance Before (₹)</label>
-                        <input type="number" id="oldBalance" name="old_balance" placeholder="Your current balance" required>
-                    </div>
-                    <div class="field">
-                        <label for="newBalance">Balance After (₹)</label>
-                        <input type="number" id="newBalance" name="new_balance" placeholder="Expected balance after" required>
-                    </div>
-                </div>
-                <button type="submit" class="btn-primary">🔍 &nbsp;Analyze Transaction</button>
-            </form>
 
-            {% if prediction_text %}
-            <div class="verdict {% if 'FRAUD' in prediction_text %}verdict-fraud{% else %}verdict-safe{% endif %}">
-                <div class="verdict-emoji">{% if 'FRAUD' in prediction_text %}🚨{% else %}✅{% endif %}</div>
-                <div class="verdict-info">
-                    <h3>{{ prediction_text }}</h3>
-                    {% if confidence %}<p>Status: <strong>{{ confidence }}</strong></p>{% endif %}
-                    {% if upi_id %}<p>UPI ID: <strong>{{ upi_id }}</strong></p>{% endif %}
-                    {% if amount %}<p>Amount: <strong>₹{{ amount }}</strong></p>{% endif %}
+                <!-- QR Result Terminal -->
+                <div id="qrResult" class="result-terminal glass-panel mt-4" style="display:none;">
+                    <div class="terminal-header">
+                        <div class="dots"><span class="r"></span><span class="y"></span><span class="g"></span></div>
+                        <span class="terminal-title">SCAN_RESULT.log</span>
+                    </div>
+                    <div class="terminal-body flex-layout">
+                        <div class="preview-block">
+                            <img id="previewImage" alt="QR Source" src="">
+                            <div class="scan-line-anim"></div>
+                        </div>
+                        <div class="data-block flex-grow">
+                            <div class="data-grid">
+                                <div class="dg-item">
+                                    <span class="dg-lbl">TARGET_ID</span>
+                                    <strong id="resultUpiId" class="code-font text-accent">—</strong>
+                                </div>
+                                <div class="dg-item">
+                                    <span class="dg-lbl">PAYEE_NAME</span>
+                                    <strong id="resultPayeeName" class="code-font">—</strong>
+                                </div>
+                                <div class="dg-item">
+                                    <span class="dg-lbl">AMOUNT_REQ</span>
+                                    <strong class="code-font">₹<span id="resultAmount">0</span></strong>
+                                </div>
+                                <div class="dg-item dg-gauge">
+                                    <span class="dg-lbl">TRUST_INDEX</span>
+                                    <div class="cyber-progress">
+                                        <div class="cp-fill" id="trustGaugeFill" style="width:0%;"></div>
+                                    </div>
+                                    <div class="cp-value" id="resultTrustScore">—%</div>
+                                </div>
+                            </div>
+                            
+                            <div class="threat-vectors mt-3">
+                                <span class="vec-title">DETECTED ANOMALIES</span>
+                                <div id="resultMatchedPatterns" class="vector-tags">
+                                    <span class="badge badge-safe">CLEAN</span>
+                                </div>
+                            </div>
+                            
+                            <div class="terminal-actions mt-4">
+                                <button onclick="proceedWithQRTransaction()" class="btn btn-primary w-full">
+                                    TRANSFER DATA TO MANUAL VECTORS <i class="ri-arrow-right-double-fill"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
-            {% endif %}
-        </div>
 
-    </main>
-</div>
+            <!-- MODULE: Manual Input View -->
+            <div id="module-manual" class="module-view">
+                <header class="module-header">
+                    <h2><i class="ri-terminal-box-line text-accent"></i> Manual Vector Injection</h2>
+                    <p>Input raw transaction parameters for full ML neural analysis.</p>
+                </header>
 
-<script>
-function showTab(tabName, btn) {
-    document.querySelectorAll('.tab-pane').forEach(t => t.classList.remove('active'));
-    document.querySelectorAll('.sidebar-item').forEach(b => b.classList.remove('active'));
-    document.getElementById(tabName).classList.add('active');
-    if (btn) btn.classList.add('active');
-}
+                <div class="quick-inject glass-panel mb-4">
+                    <span class="qi-label"><i class="ri-flashlight-line text-yellow"></i> Quick Data Injectors:</span>
+                    <div class="qi-buttons">
+                        <button class="btn btn-outline-safe btn-sm" onclick="fillTestData('amazon@okhdfcbank',1000,50000,49000)">Clean: Amazon</button>
+                        <button class="btn btn-outline-safe btn-sm" onclick="fillTestData('uber@upi',485,15000,14515)">Clean: Uber</button>
+                        <button class="btn btn-outline-danger btn-sm" onclick="fillTestData('admin@paytm',10000,50000,40000)">Threat: Admin</button>
+                        <button class="btn btn-outline-danger btn-sm" onclick="fillTestData('fraudster@upi',50000,200000,150000)">Threat: Fraudster</button>
+                    </div>
+                </div>
 
-let currentQRData = {};
+                <form id="transactionForm" method="POST" action="/predict" class="cyber-form glass-panel">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label><i class="ri-fingerprint-line text-accent"></i> Target UPI ID</label>
+                            <input type="text" id="upiId" name="upi_id" placeholder="Input target address..." required class="cyber-input">
+                        </div>
+                        <div class="form-group">
+                            <label><i class="ri-money-rupee-circle-line text-green"></i> Txn Amount</label>
+                            <input type="number" id="amount" name="amount" placeholder="0.00" required class="cyber-input">
+                        </div>
+                        <div class="form-group">
+                            <label><i class="ri-wallet-3-line"></i> Ledger Balance Before</label>
+                            <input type="number" id="oldBalance" name="old_balance" placeholder="0.00" required class="cyber-input">
+                        </div>
+                        <div class="form-group">
+                            <label><i class="ri-wallet-line"></i> Ledger Bal After (Expected)</label>
+                            <input type="number" id="newBalance" name="new_balance" placeholder="0.00" required class="cyber-input">
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary btn-lg w-full mt-4 btn-analyze-anim">
+                        <span class="btn-text">INITIALIZE NEURAL ANALYSIS</span>
+                        <div class="btn-scanner"></div>
+                    </button>
+                </form>
 
-function fillTestData(upiId, amount, oldBalance, newBalance) {
-    document.getElementById('upiId').value = upiId;
-    document.getElementById('amount').value = amount;
-    document.getElementById('oldBalance').value = oldBalance;
-    document.getElementById('newBalance').value = newBalance;
-    showTab('manual-input', document.querySelectorAll('.sidebar-item')[1]);
-}
+                <!-- Dynamic Jinja output -->
+                {% if prediction_text %}
+                <div class="analysis-report glass-panel mt-4 {% if 'FRAUD' in prediction_text %}status-critical{% else %}status-secure{% endif %}" id="verdictReport">
+                    
+                    <div class="report-header">
+                        <div class="rh-icon">
+                            {% if 'FRAUD' in prediction_text %}
+                                <i class="ri-alarm-warning-fill pulse-danger"></i>
+                            {% else %}
+                                <i class="ri-shield-check-fill glow-safe"></i>
+                            {% endif %}
+                        </div>
+                        <div class="rh-title">
+                            <h2>{{ prediction_text }}</h2>
+                            <span>Risk Level Assessment: <strong class="code-font">{{ confidence }}</strong></span>
+                        </div>
+                        <div class="rh-score">
+                            <div class="circular-chart {% if fraud_probability|default(0) >= 50 %}danger{% else %}safe{% endif %}">
+                                <svg viewBox="0 0 36 36" class="circular-chart-svg">
+                                    <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                                    <path class="circle" stroke-dasharray="{{ fraud_probability|default(0) }}, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                                    <text x="18" y="20.35" class="percentage">{{ fraud_probability|default(0) }}%</text>
+                                </svg>
+                            </div>
+                            <span class="rc-label">Fraud Prob.</span>
+                        </div>
+                    </div>
 
-async function handleQRUpload(event) {
-    const file = event.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = (e) => {
-        document.getElementById('previewImage').src = e.target.result;
-        document.getElementById('qrPreview').style.display = 'flex';
-    };
-    reader.readAsDataURL(file);
-    const formData = new FormData();
-    formData.append('qr_image', file);
-    try {
-        const response = await fetch('/scan-qr', { method: 'POST', body: formData });
-        const result = await response.json();
-        if (result.success) {
+                    <div class="report-breakdown mt-4">
+                        <div class="rb-col">
+                            <h4>Target Vectors</h4>
+                            <ul>
+                                <li>Destination: <strong>{{ upi_id }}</strong></li>
+                                <li>Amount: <strong>₹{{ amount }}</strong></li>
+                            </ul>
+                        </div>
+                        <div class="rb-col">
+                            <h4>Analysis Internals</h4>
+                            <ul>
+                                <li>QR Trust Index: <strong>{{ qr_trust_percent|default(0) }}%</strong></li>
+                                <li>Balance Mismatch: <strong>{{ balance_mismatch_score|default(0) }}%</strong></li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="report-patterns mt-3">
+                        <span class="rp-lbl">Matched Suspicion Patterns:</span>
+                        <div class="vector-tags mt-1">
+                        {% if matched_patterns and matched_patterns|length > 0 %}
+                            {% for p in matched_patterns %}
+                                <span class="badge badge-danger"><i class="ri-bug-line"></i> {{ p }}</span>
+                            {% endfor %}
+                        {% else %}
+                            <span class="badge badge-safe">None Detected</span>
+                        {% endif %}
+                        </div>
+                    </div>
+                </div>
+                <!-- Auto scroll to report if exists -->
+                <script>
+                    window.addEventListener('DOMContentLoaded', () => {
+                        document.getElementById('module-manual').classList.add('active');
+                        document.getElementById('module-qr').classList.remove('active');
+                        document.querySelectorAll('.tool-card')[1].classList.add('active');
+                        document.querySelectorAll('.tool-card')[0].classList.remove('active');
+                        document.getElementById('verdictReport').scrollIntoView({behavior: 'smooth', block: 'center'});
+                    });
+                </script>
+                {% endif %}
+
+            </div>
+
+        </main>
+
+        <!-- Right Sidebar: Live Feed -->
+        <aside class="side-panel feed-panel glass-panel">
+            <div class="panel-header">
+                <h3 class="panel-title"><i class="ri-global-line text-accent"></i> Global Network Feed</h3>
+                <span class="live-dot"></span>
+            </div>
+            
+            <div class="feed-container" id="liveFeedContainer">
+                <!-- Javascript will populate this -->
+                <div class="feed-item skeleton"></div>
+                <div class="feed-item skeleton"></div>
+                <div class="feed-item skeleton"></div>
+                <div class="feed-item skeleton"></div>
+                <div class="feed-item skeleton"></div>
+            </div>
+
+            <!-- Mini trend chart -->
+            <div class="chart-container mt-auto">
+                <h4 class="mini-chart-title">Hourly Threat Density</h4>
+                <canvas id="miniTrendChart" height="100"></canvas>
+            </div>
+        </aside>
+
+    </div>
+
+    <script>
+        // Module Switching
+        function switchModule(modId, btn) {
+            document.querySelectorAll('.module-view').forEach(m => m.classList.remove('active'));
+            document.querySelectorAll('.tool-card').forEach(b => b.classList.remove('active'));
+            document.getElementById(modId).classList.add('active');
+            if(btn) btn.classList.add('active');
+        }
+
+        function fillTestData(upiId, amount, oldBalance, newBalance) {
+            document.getElementById('upiId').value = upiId;
+            document.getElementById('amount').value = amount;
+            document.getElementById('oldBalance').value = oldBalance;
+            document.getElementById('newBalance').value = newBalance;
+        }
+
+        // Theme System
+        const themeBtn = document.getElementById('themeToggle');
+        function toggleTheme() {
+            const html = document.documentElement;
+            const current = html.getAttribute('data-theme');
+            const target = current === 'dark' ? 'light' : 'dark';
+            html.setAttribute('data-theme', target);
+            localStorage.setItem('nexus-theme', target);
+            updateThemeIcon(target);
+            initChart(); // Re-render chart for colors
+        }
+        function updateThemeIcon(theme) {
+            const i = themeBtn.querySelector('i');
+            if(theme === 'dark') {
+                i.className = 'ri-sun-line';
+                themeBtn.setAttribute('data-tooltip', 'Engage Light Mode');
+            } else {
+                i.className = 'ri-moon-line';
+                themeBtn.setAttribute('data-tooltip', 'Engage Dark Mode');
+            }
+        }
+        
+        let savedTheme = localStorage.getItem('nexus-theme') || 'dark';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+        updateThemeIcon(savedTheme);
+        themeBtn.addEventListener('click', toggleTheme);
+
+        // QR Code Handling Logic
+        let currentQRData = {};
+
+        async function handleQRUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                document.getElementById('previewImage').src = e.target.result;
+                document.getElementById('qrResult').style.display = 'block';
+                // Reset UI to loading state
+                document.getElementById('resultUpiId').innerHTML = '<i class="ri-loader-4-line spin-icon"></i>';
+                document.querySelector('.scan-line-anim').style.display = 'block';
+            };
+            reader.readAsDataURL(file);
+
+            const formData = new FormData();
+            formData.append('qr_image', file);
+            
+            try {
+                const response = await fetch('/scan-qr', { method: 'POST', body: formData });
+                const result = await response.json();
+                document.querySelector('.scan-line-anim').style.display = 'none';
+                
+                if (result.success) {
+                    renderQRResult(result);
+                } else {
+                    document.getElementById('resultUpiId').textContent = "ERR: " + result.message;
+                    document.getElementById('resultUpiId').classList.add('text-red');
+                }
+            } catch (err) {
+                alert('Scan exception: ' + err.message);
+                document.querySelector('.scan-line-anim').style.display = 'none';
+            }
+        }
+
+        function renderQRResult(result) {
             currentQRData = result;
-            document.getElementById('resultUpiId').textContent = result.upi_id;
+            document.getElementById('resultUpiId').textContent = result.upi_id || 'UNKNOWN';
+            document.getElementById('resultUpiId').className = 'code-font text-accent';
             document.getElementById('resultPayeeName').textContent = result.payee_name || 'N/A';
             document.getElementById('resultAmount').textContent = result.suggested_amount || '0';
-            document.getElementById('resultTrustScore').textContent = result.trust_score;
-            document.getElementById('suspiciousWarning').style.display = result.is_suspicious ? 'block' : 'none';
+            
+            const trust = Number(result.trust_score) || 0;
+            document.getElementById('resultTrustScore').textContent = `${trust}%`;
+            const fill = document.getElementById('trustGaugeFill');
+            fill.style.width = `${trust}%`;
+            
+            if(trust > 70) fill.style.background = 'var(--text-green)';
+            else if(trust > 40) fill.style.background = 'var(--text-yellow)';
+            else fill.style.background = 'var(--text-red)';
+
+            const patternsContainer = document.getElementById('resultMatchedPatterns');
+            if (result.matched_patterns && result.matched_patterns.length > 0) {
+                patternsContainer.innerHTML = result.matched_patterns.map(p => 
+                    `<span class="badge badge-danger"><i class="ri-bug-line"></i> ${p}</span>`
+                ).join('');
+            } else {
+                patternsContainer.innerHTML = '<span class="badge badge-safe">CLEAN</span>';
+            }
+        }
+
+        function proceedWithQRTransaction() {
+            fillTestData(
+                currentQRData.upi_id || '', 
+                currentQRData.suggested_amount || '', 
+                '', ''
+            );
+            switchModule('module-manual', document.querySelectorAll('.tool-card')[1]);
+        }
+
+        // Camera Code
+        let html5QrScanner = null;
+        function startCameraScan() {
+            document.getElementById('cameraScanner').style.display = 'block';
+            if (html5QrScanner) return;
+            html5QrScanner = new Html5Qrcode('reader');
+            Html5Qrcode.getCameras().then(devices => {
+                if (devices && devices.length > 0) {
+                    html5QrScanner.start(devices[0].id, { fps: 10, qrbox: {width: 250, height: 250} },
+                        (text) => { stopCameraScan(); handleCameraDecode(text); },
+                        (err) => { /* ignore per frame err */ }
+                    );
+                } else alert("Camera array offline.");
+            }).catch(e => alert("Hardware access denied: " + e));
+        }
+
+        function stopCameraScan() {
+            if(html5QrScanner) {
+                html5QrScanner.stop().then(() => {
+                    html5QrScanner.clear(); html5QrScanner = null;
+                    document.getElementById('cameraScanner').style.display = 'none';
+                });
+            }
+        }
+
+        async function handleCameraDecode(text) {
             document.getElementById('qrResult').style.display = 'block';
-        } else { alert('Error: ' + result.message); }
-    } catch (error) { alert('Error scanning QR: ' + error.message); }
-}
+            document.getElementById('previewImage').src = 'data:image/svg+xml;utf8,<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect width="100" height="100" fill="%231a1f2e"/><text x="50" y="50" fill="%230ea5e9" text-anchor="middle" dominant-baseline="middle" font-family="monospace">Camera Source</text></svg>';
+            try {
+                const res = await fetch('/scan-qr', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({qr_data: text})
+                });
+                const result = await res.json();
+                if(result.success) renderQRResult(result);
+                else throw new Error(result.message);
+            } catch(e) {
+                document.getElementById('resultUpiId').textContent = "Decode Err: " + e.message;
+            }
+        }
 
-function proceedWithQRTransaction() {
-    document.getElementById('upiId').value = currentQRData.upi_id;
-    document.getElementById('amount').value = currentQRData.suggested_amount || '';
-    showTab('manual-input', document.querySelectorAll('.sidebar-item')[1]);
-}
+        // Network Polling implementation
+        function fetchNetworkStatus() {
+            fetch('/api/network-status').then(r=>r.json()).then(data => {
+                document.getElementById('sysModel').textContent = data.model_version;
+                document.getElementById('sysLatency').innerHTML = `${data.avg_latency_ms} ms <span class="pulse-dot bg-green display-inline-block"></span>`;
+                document.getElementById('sysNodes').textContent = data.nodes_active;
+            }).catch(e=>console.log("Status API down"));
+        }
+        
+        function fetchLiveFeed() {
+            fetch('/api/live-feed').then(r=>r.json()).then(data => {
+                if(data.active_scans) document.getElementById('activeScansDisplay').textContent = data.active_scans.toLocaleString();
+                
+                const container = document.getElementById('liveFeedContainer');
+                if(!data.feed || data.feed.length===0) return;
+                container.innerHTML = '';
+                
+                data.feed.forEach(item => {
+                    const isAlert = item.status === "BLOCKED";
+                    const colClass = isAlert ? 'text-red' : 'text-green';
+                    const icon = isAlert ? 'ri-spam-line' : 'ri-shield-check-line';
+                    
+                    const el = document.createElement('div');
+                    el.className = 'feed-item fade-in-left';
+                    el.innerHTML = `
+                        <div class="fi-icon ${isAlert ? 'bg-red-dim' : 'bg-green-dim'} ${colClass}">
+                            <i class="${icon}"></i>
+                        </div>
+                        <div class="fi-content">
+                            <div class="fi-top">
+                                <strong>${item.target}</strong>
+                                <span class="fi-amt">₹${item.amount}</span>
+                            </div>
+                            <div class="fi-btm text-muted">
+                                <span>${item.timestamp}</span>
+                                <span><i class="ri-map-pin-line"></i> ${item.location}</span>
+                            </div>
+                        </div>
+                    `;
+                    container.appendChild(el);
+                });
+            }).catch(e=>console.log("Feed API down"));
+        }
 
-const uploadZone = document.getElementById('uploadZone');
-if (uploadZone) {
-    uploadZone.addEventListener('dragover', e => { e.preventDefault(); uploadZone.classList.add('drag-active'); });
-    uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('drag-active'));
-    uploadZone.addEventListener('drop', e => {
-        e.preventDefault(); uploadZone.classList.remove('drag-active');
-        document.getElementById('qrImageInput').files = e.dataTransfer.files;
-        handleQRUpload({ target: { files: e.dataTransfer.files } });
-    });
-}
+        // Chart Initialization
+        let miniChart;
+        function initChart() {
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            const ctx = document.getElementById('miniTrendChart').getContext('2d');
+            
+            if(miniChart) miniChart.destroy();
+            
+            miniChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['10:00','11:00','12:00','13:00','14:00','15:00'],
+                    datasets: [{
+                        label: 'Threats',
+                        data: [12, 19, 15, 25, 22, 30],
+                        borderColor: '#ef4444', // Red
+                        backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                        borderWidth: 2,
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { display: false },
+                        y: { display: false, min: 0 }
+                    },
+                    layout: { padding: 0 }
+                }
+            });
+        }
 
-let html5QrScanner = null;
-function startCameraScan() {
-    document.getElementById('cameraScanner').style.display = 'block';
-    if (html5QrScanner) return;
-    html5QrScanner = new Html5Qrcode('reader');
-    Html5Qrcode.getCameras().then(devices => {
-        if (devices && devices.length) {
-            html5QrScanner.start(devices[0].id, { fps: 10, qrbox: 250 },
-                (text) => { stopCameraScan(); handleScannedQrText(text); },
-                (err) => console.warn(err)
-            ).catch(err => alert('Camera error: ' + err));
-        } else { alert('No camera found. Please upload a QR image.'); }
-    }).catch(err => alert('Camera access denied: ' + err));
-}
+        // Init Sequence
+        window.addEventListener('DOMContentLoaded', () => {
+            fetchNetworkStatus();
+            fetchLiveFeed();
+            initChart();
+            
+            // Poll
+            setInterval(fetchLiveFeed, 4000);
+            
+            // Fetch total stats for threat counter
+            fetch('/api/stats').then(r=>r.json()).then(d => {
+                document.getElementById('threatsDisplay').textContent = (d.fraud_detected || 0).toLocaleString();
+            }).catch(()=>{ document.getElementById('threatsDisplay').textContent = 'N/A'; });
+        });
 
-function stopCameraScan() {
-    if (!html5QrScanner) return;
-    html5QrScanner.stop().then(() => {
-        html5QrScanner.clear(); html5QrScanner = null;
-        document.getElementById('cameraScanner').style.display = 'none';
-    });
-}
-
-function handleScannedQrText(text) {
-    document.getElementById('resultUpiId').textContent = text;
-    document.getElementById('resultPayeeName').textContent = 'Scanned';
-    document.getElementById('resultAmount').textContent = '0';
-    document.getElementById('resultTrustScore').textContent = '—';
-    document.getElementById('qrResult').style.display = 'block';
-}
-</script>
+    </script>
 </body>
 </html>

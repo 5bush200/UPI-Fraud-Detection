@@ -10,8 +10,7 @@ from sklearn.ensemble import RandomForestClassifier
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import classification_report, confusion_matrix
 import pickle
-import matplotlib.pyplot as plt
-import seaborn as sns
+
 
 def generate_synthetic_data(n_samples=5000):
     """
