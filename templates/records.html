@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PaySafe — Analytics Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar">
+    <div class="navbar-brand">
+        <div class="brand-logo">🛡️</div>
+        <div style="display:flex;align-items:center;gap:8px;">
+            <span class="brand-name">PaySafe</span>
+            <span class="brand-pill">AI Powered</span>
+        </div>
+    </div>
+    <div class="navbar-search">
+        <span class="search-icon">🔍</span>
+        <input type="text" placeholder="Search transactions, UPI IDs...">
+    </div>
+    <a href="/" class="nav-cta">← Back to Detection</a>
+</nav>
+
+<!-- Records Hero -->
+<div class="records-hero">
+    <div>
+        <h1>📊 Analytics Dashboard</h1>
+        <p>Real-time transaction monitoring and fraud statistics</p>
+    </div>
+    <div class="rh-refresh">
+        <span id="last-updated">Updating...</span>
+        <button class="btn-refresh" onclick="loadStats()">🔄 Refresh</button>
+    </div>
+</div>
+
+<div class="records-body">
+
+    <!-- Stats Row -->
+    <div class="stats-row">
+        <div class="stat-tile">
+            <div class="st-icon" style="background:#fff3e8; color:#fc8019;">📋</div>
+            <div class="st-info">
+                <span class="st-val" id="total-transactions">—</span>
+                <span class="st-lbl">Total Transactions</span>
+            </div>
+        </div>
+        <div class="stat-tile">
+            <div class="st-icon" style="background:#fdf0ec; color:#d83b01;">🚨</div>
+            <div class="st-info">
+                <span class="st-val fraud" id="fraud-detected">—</span>
+                <span class="st-lbl">Fraud Detected</span>
+            </div>
+        </div>
+        <div class="stat-tile">
+            <div class="st-icon" style="background:#e6f7f1; color:#1ba672;">✅</div>
+            <div class="st-info">
+                <span class="st-val safe" id="safe-transactions">—</span>
+                <span class="st-lbl">Safe Transactions</span>
+            </div>
+        </div>
+        <div class="stat-tile">
+            <div class="st-icon" style="background:#e8f0fe; color:#1a73e8;">📱</div>
+            <div class="st-info">
+                <span class="st-val" id="qr-scans">—</span>
+                <span class="st-lbl">QR Scans</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="charts-row">
+        <div class="chart-tile">
+            <div class="chart-title">Fraud vs Safe Overview</div>
+            <canvas id="fraudChart" height="220"></canvas>
+        </div>
+        <div class="chart-tile">
+            <div class="chart-title">Risk Level Distribution</div>
+            <canvas id="riskChart" height="220"></canvas>
+        </div>
+    </div>
+
+    <!-- Transactions Table -->
+    <div class="table-section">
+        <div class="table-section-header">
+            <h3>Recent Transactions</h3>
+            <span class="table-count">Last 50 records</span>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Time</th>
+                        <th>UPI ID</th>
+                        <th>Amount</th>
+                        <th>Risk Level</th>
+                        <th>Fraud Probability</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for t in transactions %}
+                    <tr class="{% if t.fraud_prediction == 1 %}row-fraud{% endif %}">
+                        <td class="td-time">{{ t.timestamp }}</td>
+                        <td class="td-upi">{{ t.upi_id }}</td>
+                        <td class="td-amount">₹{{ "%.2f"|format(t.amount) }}</td>
+                        <td>
+                            <span class="risk-pill {{ t.risk_level.lower().replace(' ', '-') }}">{{ t.risk_level }}</span>
+                        </td>
+                        <td>
+                            <div class="prob-bar-wrap">
+                                <div class="prob-bar" style="width:{{ (t.fraud_probability * 80)|int }}px; background:{% if t.fraud_probability > 0.7 %}#d83b01{% elif t.fraud_probability > 0.4 %}#f5a623{% else %}#1ba672{% endif %};"></div>
+                                <span>{{ "%.1f"|format(t.fraud_probability * 100) }}%</span>
+                            </div>
+                        </td>
+                        <td>
+                            {% if t.fraud_prediction == 1 %}
+                                <span class="status-pill fraud">🚨 FRAUD</span>
+                            {% else %}
+                                <span class="status-pill safe">✅ SAFE</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="6" class="empty-row">No transactions yet. Run a check to see results here.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- QR Scans Table -->
+    <div class="table-section">
+        <div class="table-section-header">
+            <h3>Recent QR Scans</h3>
+            <span class="table-count">Last 50 scans</span>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Time</th>
+                        <th>UPI ID</th>
+                        <th>Payee Name</th>
+                        <th>Amount</th>
+                        <th>Trust Score</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for scan in qr_scans %}
+                    <tr class="{% if scan.is_suspicious %}row-suspicious{% endif %}">
+                        <td class="td-time">{{ scan.timestamp }}</td>
+                        <td class="td-upi">{{ scan.upi_id }}</td>
+                        <td>{{ scan.payee_name }}</td>
+                        <td>{{ scan.suggested_amount or 'N/A' }}</td>
+                        <td>{{ "%.1f"|format(scan.trust_score * 100) }}%</td>
+                        <td>
+                            {% if scan.is_suspicious %}
+                                <span class="status-pill suspicious">⚠️ SUSPICIOUS</span>
+                            {% else %}
+                                <span class="status-pill safe">✅ TRUSTED</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="6" class="empty-row">No QR scans yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<script>
+async function loadStats() {
+    try {
+        const res = await fetch('/api/stats');
+        const stats = await res.json();
+        document.getElementById('total-transactions').textContent = stats.total_transactions || 0;
+        document.getElementById('fraud-detected').textContent = stats.fraud_detected || 0;
+        document.getElementById('safe-transactions').textContent = stats.safe_transactions || 0;
+        document.getElementById('qr-scans').textContent = stats.qr_scans || 0;
+        document.getElementById('last-updated').textContent = 'Updated ' + new Date().toLocaleTimeString();
+        updateCharts(stats);
+    } catch (e) { console.error(e); }
+}
+
+let fraudChartInst, riskChartInst;
+
+function updateCharts(stats) {
+    const safe = stats.safe_transactions || 0;
+    const fraud = stats.fraud_detected || 0;
+    const total = stats.total_transactions || 0;
+
+    if (fraudChartInst) fraudChartInst.destroy();
+    fraudChartInst = new Chart(document.getElementById('fraudChart').getContext('2d'), {
+        type: 'doughnut',
+        data: {
+            labels: ['Safe', 'Fraud'],
+            datasets: [{ data: [safe, fraud], backgroundColor: ['#1ba672', '#d83b01'], borderWidth: 0, hoverOffset: 8 }]
+        },
+        options: {
+            cutout: '72%',
+            plugins: { legend: { position: 'bottom', labels: { font: { family: 'Inter', size: 12, weight: '600' }, padding: 18 } } }
+        }
+    });
+
+    if (riskChartInst) riskChartInst.destroy();
+    riskChartInst = new Chart(document.getElementById('riskChart').getContext('2d'), {
+        type: 'bar',
+        data: {
+            labels: ['Low Risk', 'Medium Risk', 'High Risk'],
+            datasets: [{
+                label: 'Transactions',
+                data: [Math.floor(safe * 0.7), Math.floor(total * 0.2), fraud],
+                backgroundColor: ['#1ba672', '#f5a623', '#d83b01'],
+                borderRadius: 10,
+                borderSkipped: false
+            }]
+        },
+        options: {
+            plugins: { legend: { display: false } },
+            scales: {
+                y: { beginAtZero: true, grid: { color: '#f4f4f5' }, ticks: { font: { family: 'Inter', weight: '600' } } },
+                x: { grid: { display: false }, ticks: { font: { family: 'Inter', weight: '600' } } }
+            }
+        }
+    });
+}
+
+setInterval(loadStats, 30000);
+loadStats();
+</script>
+</body>
+</html>

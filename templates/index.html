@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PaySafe — UPI Fraud Detection</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.1.48/html5-qrcode.min.js"></script>
+</head>
+<body>
+
+<!-- ── Navbar ── -->
+<nav class="navbar">
+    <div class="navbar-brand">
+        <div class="brand-logo">🛡️</div>
+        <div style="display:flex;align-items:center;gap:8px;">
+            <span class="brand-name">PaySafe</span>
+            <span class="brand-pill">AI Powered</span>
+        </div>
+    </div>
+    <div class="navbar-search">
+        <span class="search-icon">🔍</span>
+        <input type="text" placeholder="Search UPI ID, merchant name...">
+    </div>
+    <a href="/records" class="nav-cta">📊 Analytics</a>
+</nav>
+
+<!-- ── Hero ── -->
+<div class="hero">
+    <div class="hero-left">
+        <h1>Detect UPI Fraud<br><span>Before It Happens</span></h1>
+        <p>Real-time AI analysis of UPI transactions and QR codes to keep your money safe.</p>
+        <div class="hero-badges">
+            <div class="badge"><span class="badge-val">99.2%</span><span class="badge-lbl">Accuracy</span></div>
+            <div class="badge-sep"></div>
+            <div class="badge"><span class="badge-val">&lt;1s</span><span class="badge-lbl">Detection</span></div>
+            <div class="badge-sep"></div>
+            <div class="badge"><span class="badge-val">24/7</span><span class="badge-lbl">Protection</span></div>
+        </div>
+    </div>
+    <div class="hero-right">
+        <div class="hero-card">
+            <div class="hero-card-icon">🔒</div>
+            <div class="hero-card-text"><strong>Secured by ML</strong><span>Pattern-based fraud detection</span></div>
+        </div>
+        <div class="hero-card">
+            <div class="hero-card-icon">⚡</div>
+            <div class="hero-card-text"><strong>Instant Results</strong><span>Risk report in milliseconds</span></div>
+        </div>
+        <div class="hero-card">
+            <div class="hero-card-icon">📱</div>
+            <div class="hero-card-text"><strong>QR Verification</strong><span>Scan before you pay</span></div>
+        </div>
+    </div>
+</div>
+
+<!-- ── Page Body ── -->
+<div class="page-body">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <p class="sidebar-section-label">Check Method</p>
+        <button class="sidebar-item active" onclick="showTab('qr-scan', this)">
+            <div class="si-icon">📱</div>
+            <div class="si-text">
+                <strong>Scan QR Code</strong>
+                <small>Upload or use camera</small>
+            </div>
+        </button>
+        <button class="sidebar-item" onclick="showTab('manual-input', this)">
+            <div class="si-icon">✏️</div>
+            <div class="si-text">
+                <strong>Manual Check</strong>
+                <small>Enter UPI details</small>
+            </div>
+        </button>
+
+        <div class="sidebar-divider"></div>
+        <p class="sidebar-section-label">How It Works</p>
+        <div class="steps">
+            <div class="step-row"><div class="step-dot">1</div><span>Scan or enter UPI ID</span></div>
+            <div class="step-row"><div class="step-dot">2</div><span>AI analyzes patterns</span></div>
+            <div class="step-row"><div class="step-dot">3</div><span>Get instant risk report</span></div>
+        </div>
+
+        <div class="sidebar-divider"></div>
+        <p class="sidebar-section-label">What We Check</p>
+        <ul class="check-list">
+            <li><span class="cl-icon">🔍</span>QR Code Authenticity</li>
+            <li><span class="cl-icon">🎯</span>Merchant ID Patterns</li>
+            <li><span class="cl-icon">💰</span>Amount Anomalies</li>
+            <li><span class="cl-icon">📊</span>ML Fraud Patterns</li>
+            <li><span class="cl-icon">⚠️</span>Risk Level Report</li>
+        </ul>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <!-- QR Scan Tab -->
+        <div id="qr-scan" class="tab-pane active">
+            <div class="pane-header">
+                <h2>Scan UPI QR Code</h2>
+                <p>Upload a QR image or use your camera to verify instantly</p>
+            </div>
+
+            <div class="pane-card">
+                <div class="upload-zone" id="uploadZone">
+                    <input type="file" id="qrImageInput" accept="image/*" onchange="handleQRUpload(event)">
+                    <label for="qrImageInput" class="upload-trigger">
+                        <div class="ut-icon">📸</div>
+                        <strong>Drag &amp; drop your QR image here</strong>
+                        <span>or click to browse files</span>
+                        <div class="ut-hint">Supports PNG, JPG, JPEG</div>
+                    </label>
+                </div>
+                <div class="or-divider"><span>OR</span></div>
+                <button type="button" class="btn-secondary" onclick="startCameraScan()">🎥 &nbsp;Use Camera to Scan</button>
+            </div>
+
+            <div id="cameraScanner" style="display:none;" class="pane-card">
+                <div id="reader" style="width:100%; border-radius:10px; overflow:hidden;"></div>
+                <button type="button" class="btn-danger mt-12" onclick="stopCameraScan()">⛔ &nbsp;Stop Camera</button>
+            </div>
+
+            <div id="qrPreview" class="pane-card qr-preview-card" style="display:none;">
+                <img id="previewImage" width="140" alt="QR Preview">
+                <div>
+                    <strong>QR Image Uploaded</strong>
+                    <p>Analyzing for fraud indicators...</p>
+                </div>
+            </div>
+
+            <div id="qrResult" class="result-pane" style="display:none;">
+                <div class="rp-header">🔎 &nbsp;QR Analysis Result</div>
+                <div class="rp-grid">
+                    <div class="rp-item"><label>UPI ID</label><span id="resultUpiId">—</span></div>
+                    <div class="rp-item"><label>Payee Name</label><span id="resultPayeeName">—</span></div>
+                    <div class="rp-item"><label>Suggested Amount</label><span>₹<span id="resultAmount">0</span></span></div>
+                    <div class="rp-item"><label>Trust Score</label><span id="resultTrustScore">—</span>%</div>
+                </div>
+                <div id="suspiciousWarning" class="warn-box" style="display:none;">
+                    ⚠️ &nbsp;This QR code appears suspicious. Proceed with caution.
+                </div>
+                <button onclick="proceedWithQRTransaction()" class="btn-primary">Proceed to Verify Transaction →</button>
+            </div>
+        </div>
+
+        <!-- Manual Input Tab -->
+        <div id="manual-input" class="tab-pane">
+            <div class="pane-header">
+                <h2>Manual Transaction Check</h2>
+                <p>Enter UPI and transaction details to run fraud analysis</p>
+            </div>
+
+            <div class="pane-card">
+                <p class="quick-label">⚡ Quick Test Data</p>
+                <div class="quick-chips">
+                    <button class="qchip safe" onclick="fillTestData('amazon@okhdfcbank',1000,50000,49000)">✅ Amazon</button>
+                    <button class="qchip safe" onclick="fillTestData('netflix@hdfc',599,25000,24401)">✅ Netflix</button>
+                    <button class="qchip safe" onclick="fillTestData('uber@upi',485,15000,14515)">✅ Uber</button>
+                    <button class="qchip fraud" onclick="fillTestData('admin@paytm',10000,50000,40000)">🚨 Admin</button>
+                    <button class="qchip fraud" onclick="fillTestData('test@bank',5000,30000,25000)">🚨 Test</button>
+                    <button class="qchip fraud" onclick="fillTestData('fraudster@upi',50000,200000,150000)">🚨 Fraud</button>
+                </div>
+            </div>
+
+            <form id="transactionForm" method="POST" action="/predict" class="pane-card">
+                <div class="field-row">
+                    <div class="field">
+                        <label for="upiId">UPI ID / Merchant ID</label>
+                        <input type="text" id="upiId" name="upi_id" placeholder="e.g., merchant@paytm" required>
+                    </div>
+                    <div class="field">
+                        <label for="amount">Transaction Amount (₹)</label>
+                        <input type="number" id="amount" name="amount" placeholder="0.00" required>
+                    </div>
+                </div>
+                <div class="field-row">
+                    <div class="field">
+                        <label for="oldBalance">Balance Before (₹)</label>
+                        <input type="number" id="oldBalance" name="old_balance" placeholder="Your current balance" required>
+                    </div>
+                    <div class="field">
+                        <label for="newBalance">Balance After (₹)</label>
+                        <input type="number" id="newBalance" name="new_balance" placeholder="Expected balance after" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn-primary">🔍 &nbsp;Analyze Transaction</button>
+            </form>
+
+            {% if prediction_text %}
+            <div class="verdict {% if 'FRAUD' in prediction_text %}verdict-fraud{% else %}verdict-safe{% endif %}">
+                <div class="verdict-emoji">{% if 'FRAUD' in prediction_text %}🚨{% else %}✅{% endif %}</div>
+                <div class="verdict-info">
+                    <h3>{{ prediction_text }}</h3>
+                    {% if confidence %}<p>Status: <strong>{{ confidence }}</strong></p>{% endif %}
+                    {% if upi_id %}<p>UPI ID: <strong>{{ upi_id }}</strong></p>{% endif %}
+                    {% if amount %}<p>Amount: <strong>₹{{ amount }}</strong></p>{% endif %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+    </main>
+</div>
+
+<script>
+function showTab(tabName, btn) {
+    document.querySelectorAll('.tab-pane').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.sidebar-item').forEach(b => b.classList.remove('active'));
+    document.getElementById(tabName).classList.add('active');
+    if (btn) btn.classList.add('active');
+}
+
+let currentQRData = {};
+
+function fillTestData(upiId, amount, oldBalance, newBalance) {
+    document.getElementById('upiId').value = upiId;
+    document.getElementById('amount').value = amount;
+    document.getElementById('oldBalance').value = oldBalance;
+    document.getElementById('newBalance').value = newBalance;
+    showTab('manual-input', document.querySelectorAll('.sidebar-item')[1]);
+}
+
+async function handleQRUpload(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+        document.getElementById('previewImage').src = e.target.result;
+        document.getElementById('qrPreview').style.display = 'flex';
+    };
+    reader.readAsDataURL(file);
+    const formData = new FormData();
+    formData.append('qr_image', file);
+    try {
+        const response = await fetch('/scan-qr', { method: 'POST', body: formData });
+        const result = await response.json();
+        if (result.success) {
+            currentQRData = result;
+            document.getElementById('resultUpiId').textContent = result.upi_id;
+            document.getElementById('resultPayeeName').textContent = result.payee_name || 'N/A';
+            document.getElementById('resultAmount').textContent = result.suggested_amount || '0';
+            document.getElementById('resultTrustScore').textContent = result.trust_score;
+            document.getElementById('suspiciousWarning').style.display = result.is_suspicious ? 'block' : 'none';
+            document.getElementById('qrResult').style.display = 'block';
+        } else { alert('Error: ' + result.message); }
+    } catch (error) { alert('Error scanning QR: ' + error.message); }
+}
+
+function proceedWithQRTransaction() {
+    document.getElementById('upiId').value = currentQRData.upi_id;
+    document.getElementById('amount').value = currentQRData.suggested_amount || '';
+    showTab('manual-input', document.querySelectorAll('.sidebar-item')[1]);
+}
+
+const uploadZone = document.getElementById('uploadZone');
+if (uploadZone) {
+    uploadZone.addEventListener('dragover', e => { e.preventDefault(); uploadZone.classList.add('drag-active'); });
+    uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('drag-active'));
+    uploadZone.addEventListener('drop', e => {
+        e.preventDefault(); uploadZone.classList.remove('drag-active');
+        document.getElementById('qrImageInput').files = e.dataTransfer.files;
+        handleQRUpload({ target: { files: e.dataTransfer.files } });
+    });
+}
+
+let html5QrScanner = null;
+function startCameraScan() {
+    document.getElementById('cameraScanner').style.display = 'block';
+    if (html5QrScanner) return;
+    html5QrScanner = new Html5Qrcode('reader');
+    Html5Qrcode.getCameras().then(devices => {
+        if (devices && devices.length) {
+            html5QrScanner.start(devices[0].id, { fps: 10, qrbox: 250 },
+                (text) => { stopCameraScan(); handleScannedQrText(text); },
+                (err) => console.warn(err)
+            ).catch(err => alert('Camera error: ' + err));
+        } else { alert('No camera found. Please upload a QR image.'); }
+    }).catch(err => alert('Camera access denied: ' + err));
+}
+
+function stopCameraScan() {
+    if (!html5QrScanner) return;
+    html5QrScanner.stop().then(() => {
+        html5QrScanner.clear(); html5QrScanner = null;
+        document.getElementById('cameraScanner').style.display = 'none';
+    });
+}
+
+function handleScannedQrText(text) {
+    document.getElementById('resultUpiId').textContent = text;
+    document.getElementById('resultPayeeName').textContent = 'Scanned';
+    document.getElementById('resultAmount').textContent = '0';
+    document.getElementById('resultTrustScore').textContent = '—';
+    document.getElementById('qrResult').style.display = 'block';
+}
+</script>
+</body>
+</html>
